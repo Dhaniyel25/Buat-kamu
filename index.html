@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ada yang mau aku tanyain</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,600;1,700&family=Quicksand:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root { --ink:#4a1d3a; --rose:#ff4f86; --rose2:#e0306c; --card:rgba(255,247,250,.96); --soft:#f6dde8; }
+  * { box-sizing:border-box; }
+  html,body { height:100%; margin:0; }
+  html { -webkit-text-size-adjust:100%; -webkit-tap-highlight-color:transparent; }
+  body {
+    font-family:"Quicksand","Trebuchet MS",system-ui,sans-serif; color:var(--ink);
+    background:
+      radial-gradient(ellipse at 50% 0%, rgba(255,160,190,.35), transparent 60%),
+      linear-gradient(180deg,#2c1240 0%,#5b2060 38%,#a6406f 72%,#f0867f 100%);
+    display:flex; align-items:center; justify-content:center; overflow:hidden; height:100dvh;
+    padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));
+  }
+  .card {
+    width:100%; max-width:440px; text-align:center; background:var(--card); border-radius:30px;
+    padding:30px 24px 38px; position:relative; z-index:3;
+    box-shadow:0 0 0 1px rgba(255,255,255,.5), 0 24px 60px rgba(30,5,40,.45), 0 0 80px rgba(255,120,170,.25);
+  }
+  .heart { width:58px; height:58px; margin:0 auto 10px; position:relative; }
+  .heart svg { width:100%; height:100%; fill:var(--rose); animation:beat 1.4s ease-in-out infinite; filter:drop-shadow(0 6px 10px rgba(255,79,134,.45)); }
+  .heart::after { content:""; position:absolute; inset:6px; border-radius:50%; border:2px solid var(--rose); opacity:0; animation:ring 1.4s ease-out infinite; }
+  @keyframes beat { 0%,100%{transform:scale(1)} 15%{transform:scale(1.18)} 30%{transform:scale(1)} 45%{transform:scale(1.1)} }
+  @keyframes ring { 0%{transform:scale(.6);opacity:.7} 100%{transform:scale(2);opacity:0} }
+  h1 { text-wrap:balance; font-family:"Cormorant Garamond",Georgia,serif; font-style:italic; font-weight:700; font-size:clamp(34px,9vw,46px); line-height:1.05; margin:0 0 10px; }
+  .sub { margin:0 0 22px; min-height:1.6em; font-size:16px; }
+  .buttons { display:flex; gap:16px; justify-content:center; align-items:center; min-height:90px; flex-wrap:wrap; transition:min-height .3s; }
+  button { touch-action:manipulation; -webkit-user-select:none; user-select:none; font-family:inherit; font-weight:700; font-size:18px; border:0; cursor:pointer; border-radius:999px; padding:14px 36px; }
+  button:focus-visible { outline:3px solid var(--ink); outline-offset:3px; }
+  #yes { background:linear-gradient(135deg,var(--rose),var(--rose2)); color:#fff; box-shadow:0 10px 24px rgba(255,79,134,.45); transition:transform .35s cubic-bezier(.3,1.5,.5,1); animation:glow 2s ease-in-out infinite; }
+  @keyframes glow { 0%,100%{box-shadow:0 10px 24px rgba(255,79,134,.45)} 50%{box-shadow:0 10px 38px rgba(255,79,134,.85)} }
+  #no { background:var(--soft); color:var(--ink); z-index:6; transition:left .3s cubic-bezier(.3,1.4,.5,1), top .3s cubic-bezier(.3,1.4,.5,1); }
+
+  #win { display:none; }
+  #win .heart { width:96px; height:96px; }
+  #win h1 { font-size:clamp(38px,11vw,54px); }
+  #win p { font-size:19px; margin:0; }
+  body.won #ask { display:none; }
+  body.won #win { display:block; animation:rise .9s cubic-bezier(.2,1.2,.4,1) both; }
+  @keyframes rise { from{opacity:0;transform:translateY(24px) scale(.9)} to{opacity:1;transform:none} }
+
+  /* taman bunga */
+  #garden { position:fixed; left:0; right:0; bottom:0; height:0; z-index:1; pointer-events:none; }
+  .flower { position:absolute; bottom:-6px; transform-origin:50% 100%; animation:grow 1.8s cubic-bezier(.2,.9,.25,1) both; }
+  .flower svg { display:block; overflow:visible; transform-origin:50% 100%; animation:sway var(--sw,5s) ease-in-out var(--dl,0s) infinite alternate; }
+  .bloom { transform-box:fill-box; transform-origin:center; animation:breathe 3.2s ease-in-out infinite alternate; }
+  @keyframes grow { from{transform:scaleY(0);opacity:0} 60%{opacity:1} to{transform:scaleY(1);opacity:1} }
+  @keyframes sway { from{transform:rotate(-4deg)} to{transform:rotate(4deg)} }
+  @keyframes breathe { from{transform:scale(.94) rotate(-6deg)} to{transform:scale(1.06) rotate(6deg)} }
+  #hill { position:fixed; z-index:2; left:-10%; right:-10%; bottom:-4vh; height:11vh; background:linear-gradient(#25483a,#12261e); border-radius:50% 50% 0 0 / 100% 100% 0 0; pointer-events:none; }
+
+  /* kelopak jatuh */
+  .petal { position:fixed; top:-30px; z-index:4; pointer-events:none; border-radius:100% 0 100% 0; animation:drift linear forwards; }
+  @keyframes drift { 0%{transform:translate3d(0,0,0) rotate(0)} 100%{transform:translate3d(var(--dx),112vh,0) rotate(var(--rot))} }
+
+  /* HP layar kecil */
+  @media (max-width:420px) {
+    .card { padding:26px 18px 30px; border-radius:26px; }
+    .heart { width:50px; height:50px; }
+    #win .heart { width:80px; height:80px; }
+    .sub { font-size:15px; margin-bottom:18px; }
+    .buttons { gap:12px; }
+    button { font-size:17px; padding:13px 28px; }
+  }
+  @media (max-width:340px) {
+    button { font-size:16px; padding:12px 22px; }
+  }
+  /* HP posisi landscape */
+  @media (max-height:480px) {
+    .card { padding:14px 20px 18px; max-width:380px; }
+    .heart,#win .heart { width:36px; height:36px; margin-bottom:4px; }
+    h1,#win h1 { font-size:28px; margin-bottom:6px; }
+    .sub { margin-bottom:10px; font-size:14px; }
+    .buttons { min-height:64px; }
+    button { padding:10px 26px; font-size:16px; }
+    #hill { height:8vh; }
+  }
+
+  @media (prefers-reduced-motion:reduce) {
+    .flower,.flower svg,.bloom,.heart svg,.heart::after,#yes { animation:none; }
+    #no { transition:none; }
+  }
+</style>
+</head>
+<body>
+
+<main class="card" id="ask">
+  <div class="heart"><svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg></div>
+  <h1>Mau gak jadi pacarku?</h1>
+  <p class="sub" id="caption">Dipikir baik-baik ya, jawabnya jujur.</p>
+  <div class="buttons" id="row">
+    <button id="yes" type="button">Mau</button>
+    <button id="no" type="button">Enggak</button>
+  </div>
+</main>
+
+<main class="card" id="win">
+  <div class="heart"><svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg></div>
+  <h1>Horeee, makasih cantik!</h1>
+  <p>Hari ini kita jadian ya.</p>
+</main>
+
+<div id="garden"></div>
+<div id="hill"></div>
+
+<script>
+const $ = id => document.getElementById(id);
+const yes = $("yes"), no = $("no"), caption = $("caption"), row = $("row"), garden = $("garden");
+const rand = (a, b) => Math.random() * (b - a) + a;
+const pick = a => a[Math.floor(Math.random() * a.length)];
+
+/* ---------- bunga ---------- */
+const PETALS = ["#ffb3c7", "#ff8fb1", "#ffd1dc", "#fff0f5", "#ffc4a3", "#d9b8ff", "#ff7aa2"];
+const CENTERS = ["#ffd36b", "#f6a33a", "#fff3b0"];
+
+function flowerSVG(size, tall) {
+  const n = pick([5, 6, 7, 8, 9]), c = pick(PETALS), mid = pick(CENTERS), H = 220 * tall;
+  let p = "";
+  for (let i = 0; i < n; i++) {
+    const a = i * 360 / n;
+    p += `<ellipse cx="50" cy="26" rx="${n > 6 ? 8 : 11}" ry="22" fill="${c}" transform="rotate(${a} 50 50)"/>`;
+    p += `<ellipse cx="50" cy="34" rx="${n > 6 ? 4 : 5}" ry="12" fill="#fff" opacity=".35" transform="rotate(${a} 50 50)"/>`;
+  }
+  return `<svg viewBox="0 0 100 ${H}" width="${size}" height="${size * H / 100}">
+    <path d="M50 56 C42 ${H * .4}, 60 ${H * .7}, 50 ${H}" stroke="#3f9a63" stroke-width="4" fill="none" stroke-linecap="round"/>
+    <path d="M50 ${H * .66} q-26 -4 -30 -26 q24 -2 30 26z" fill="#4fb277"/>
+    <path d="M50 ${H * .48} q26 -4 30 -26 q-24 -2 -30 26z" fill="#3f9a63"/>
+    <g class="bloom">${p}<circle cx="50" cy="50" r="9" fill="${mid}"/></g></svg>`;
+}
+
+function plant(count, scale) {
+  garden.innerHTML = "";
+  const base = Math.min(innerWidth / 6, 120) * scale;
+  for (let i = 0; i < count; i++) {
+    const f = document.createElement("div");
+    f.className = "flower";
+    f.style.left = (4 + (i + rand(-.3, .3)) * (92 / count)) + "%";
+    f.style.animationDelay = (i * .13) + "s";
+    f.innerHTML = flowerSVG(base * rand(.7, 1.1), rand(.6, 1.25));
+    const s = f.firstElementChild.style;
+    s.setProperty("--sw", rand(4, 7) + "s");
+    s.setProperty("--dl", -rand(0, 5) + "s");
+    garden.appendChild(f);
+  }
+}
+
+/* ---------- kelopak jatuh ---------- */
+function petal() {
+  const s = document.createElement("div"), z = rand(9, 18);
+  s.className = "petal";
+  s.style.cssText = `left:${rand(0, 100)}vw;width:${z}px;height:${z * .8}px;background:${pick(PETALS)};opacity:${rand(.7, 1)};` +
+    `--dx:${rand(-160, 160)}px;--rot:${rand(240, 900)}deg;animation-duration:${rand(7, 13)}s`;
+  document.body.appendChild(s);
+  s.addEventListener("animationend", () => s.remove());
+}
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+let rate = 1100;
+(function ambient() { if (!document.hidden && !reduce) petal(); setTimeout(ambient, rate); })();
+
+/* ---------- tombol Enggak kabur ---------- */
+const noTexts = ["Enggak", "Yakin?", "Coba lagi dong", "Hehe, gak bisa", "Pencet Mau aja", "Tombolnya takut", "Udah, Mau aja"];
+const captions = [
+  "Dipikir baik-baik ya, jawabnya jujur.",
+  "Eh, kok tombolnya kabur?",
+  "Kayaknya tombol Enggak lagi rusak deh.",
+  "Tombol Mau makin gede, kasihan kalau dicuekin.",
+  "Jawaban yang benar cuma satu lho.",
+  "Capek kan ngejar? Pencet Mau aja."
+];
+let attempts = 0, sent = false, lastDodge = 0;
+
+function dodge(e) {
+  if (e) { e.preventDefault(); e.stopPropagation(); }
+  const now = Date.now();
+  if (now - lastDodge < 350) return; // satu sentuhan memicu beberapa event, hitung sekali saja
+  lastDodge = now;
+  attempts++;
+  const sc = Math.min(1 + attempts * .1, 1.8);
+  yes.style.transform = `scale(${sc})`;
+  row.style.minHeight = (90 + (sc - 1) * 70) + "px";
+  no.textContent = noTexts[Math.min(attempts, noTexts.length - 1)];
+  caption.textContent = captions[Math.min(attempts, captions.length - 1)];
+
+  if (no.style.position !== "fixed") {
+    const r = no.getBoundingClientRect();
+    no.style.position = "fixed"; no.style.left = r.left + "px"; no.style.top = r.top + "px";
+    no.offsetWidth; // paksa reflow supaya loncatan pertama teranimasi
+  }
+  const vw = document.documentElement.clientWidth, vh = document.documentElement.clientHeight;
+  const w = no.offsetWidth, h = no.offsetHeight, pad = 10, y = yes.getBoundingClientRect();
+  let x, t;
+  for (let i = 0; i < 40; i++) {
+    x = rand(pad, Math.max(pad, vw - w - pad));
+    t = rand(pad, Math.max(pad, vh - h - pad));
+    if (!(x < y.right + 16 && x + w > y.left - 16 && t < y.bottom + 16 && t + h > y.top - 16)) break;
+  }
+  no.style.left = x + "px"; no.style.top = t + "px";
+}
+["pointerenter", "pointerdown", "touchstart", "click"].forEach(ev => no.addEventListener(ev, dodge, { passive: false }));
+no.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") dodge(e); });
+
+/* ---------- notifikasi (dikirim lewat server Vercel, token aman) ---------- */
+function notify() {
+  if (sent) return; sent = true;
+  fetch("/api/notify", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ attempts: attempts })
+  }).catch(e => console.warn("Notifikasi gagal:", e));
+}
+
+/* ---------- klik Mau ---------- */
+yes.addEventListener("click", () => {
+  no.style.display = "none";
+  document.body.classList.add("won");
+  document.title = "Jadian!";
+  layoutGarden();
+  rate = 250;
+  if (!reduce) for (let i = 0; i < 70; i++) setTimeout(petal, i * 60);
+  notify();
+});
+
+function layoutGarden() {
+  const won = document.body.classList.contains("won"), w = document.documentElement.clientWidth;
+  if (won) plant(Math.min(Math.round(w / 70), 16), 1.25);
+  else plant(Math.max(5, Math.min(Math.round(w / 130), 11)), 1);
+}
+layoutGarden();
+
+// putar layar / ubah ukuran: susun ulang taman & jaga tombol Enggak tetap di layar
+let lastW = document.documentElement.clientWidth, rt;
+addEventListener("resize", () => {
+  clearTimeout(rt);
+  rt = setTimeout(() => {
+    const vw = document.documentElement.clientWidth, vh = document.documentElement.clientHeight;
+    if (vw !== lastW) { lastW = vw; layoutGarden(); } // abaikan perubahan tinggi akibat address bar HP
+    if (no.style.position === "fixed") {
+      const maxX = Math.max(10, vw - no.offsetWidth - 10), maxY = Math.max(10, vh - no.offsetHeight - 10);
+      no.style.left = Math.min(parseFloat(no.style.left) || 10, maxX) + "px";
+      no.style.top = Math.min(parseFloat(no.style.top) || 10, maxY) + "px";
+    }
+  }, 200);
+});
+</script>
+</body>
+</html>
